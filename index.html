@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dark Minimal Slide System — Design + Execution Reference</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+
+/* ============================================================
+   DESIGN SYSTEM — CSS VARIABLES (TOKENS)
+   ============================================================ */
+
+:root {
+  /* --- Color Palette --- */
+  --color-bg:            #090909;
+  --color-surface:       #111111;
+  --color-surface-2:     #181818;
+  --color-border:        #222222;
+
+  --color-text-primary:  #FFFFFF;
+  --color-text-muted:    #888888;
+  --color-text-dim:      #555555;
+
+  --color-orange:        #D4521A;
+  --color-orange-light:  #E8633A;
+  --color-orange-dim:    rgba(212, 82, 26, 0.18);
+  --color-orange-border: rgba(212, 82, 26, 0.35);
+
+  --color-green:         #34C474;
+  --color-green-dim:     rgba(52, 196, 116, 0.12);
+  --color-green-border:  rgba(52, 196, 116, 0.30);
+
+  /* --- Typography --- */
+  --font-sans:   'Inter', system-ui, sans-serif;
+  --font-mono:   'JetBrains Mono', 'Fira Code', monospace;
+
+  --text-label:  11px;
+  --text-xs:     13px;
+  --text-sm:     15px;
+  --text-base:   17px;
+  --text-lg:     22px;
+  --text-xl:     28px;
+  --text-2xl:    38px;
+  --text-3xl:    52px;
+  --text-hero:   64px;
+
+  --tracking-wide:  0.08em;
+  --tracking-wider: 0.14em;
+
+  /* --- Spacing --- */
+  --space-1:  4px;  --space-2:  8px;  --space-3:  12px;
+  --space-4:  16px; --space-5:  24px; --space-6:  32px;
+  --space-7:  48px; --space-8:  64px; --space-9:  96px;
+
+  /* --- Border Radius --- */
+  --radius-sm:   6px;
+  --radius-md:   12px;
+  --radius-lg:   16px;
+  --radius-pill: 100px;
+
+  /* --- Motion (CSS transition defaults) --- */
+  --motion-fade:    opacity 0.4s ease;
+  --motion-rise:    opacity 0.5s ease, transform 0.5s cubic-bezier(0.22,1,0.36,1);
+  --motion-stagger: 0.08s;   /* delay multiplier between list items */
+}
+
+/* ============================================================
+   GUIDE PAGE CHROME
+   ============================================================ */
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: #050505;
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: 1.6;
+}
+
+.guide-nav {
+  background: var(--color-surface);
+  border-right: 1px solid var(--color-border);
+  width: 230px;
+  position: fixed;
+  top: 0; left: 0;
+  height: 100vh;
+  padding: 24px 0;
+  overflow-y: auto;
+  z-index: 100;
+}
+.guide-nav-group {
+  padding: 20px 20px 6px;
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-text-dim);
+}
+.guide-nav a {
+  display: block;
+  padding: 7px 20px;
+  color: var(--color-text-muted);
+  text-decoration: none;
+  font-size: 13px;
+  transition: color 0.15s;
+}
+.guide-nav a:hover { color: var(--color-text-primary); }
+
+.guide-main {
+  margin-left: 230px;
+  padding: 64px 72px;
+  max-width: 1160px;
+}
+
+.guide-section { margin-bottom: 96px; }
+
+.guide-section-label {
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-orange);
+  margin-bottom: 6px;
+}
+.guide-section-heading {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: 40px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.guide-label {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-dim);
+  margin-bottom: 12px;
+}
+.guide-note {
+  font-size: 14px;
+  color: var(--color-text-muted);
+  line-height: 1.7;
+}
+.guide-code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 18px 22px;
+  color: #ccc;
+  margin-top: 16px;
+  white-space: pre;
+  overflow-x: auto;
+  line-height: 1.8;
+}
+.gt { color: var(--color-orange); }
+.gc { color: #555; }
+.gv { color: #34C474; }
+.gs { color: #888; }
+
+/* ============================================================
+   SLIDE COMPONENTS — RENDERED STYLES
+   ============================================================ */
+
+.slide-bg {
+  background: var(--color-bg);
+  padding: 48px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 280px;
+}
+
+/* Section Label */
+.slide-label {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-orange);
+  font-weight: 500;
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+/* Headline */
+.slide-headline {
+  font-size: 52px;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  text-align: center;
+  color: var(--color-text-primary);
+  max-width: 900px;
+}
+.slide-headline strong { font-weight: 800; }
+.slide-headline .hl    { color: var(--color-orange); font-weight: 800; }
+.slide-headline .hl-g  { color: var(--color-green);  font-weight: 800; }
+
+/* Subtext */
+.slide-subtext {
+  font-size: 18px;
+  font-weight: 400;
+  color: var(--color-text-muted);
+  text-align: center;
+  margin-top: 16px;
+  max-width: 680px;
+  line-height: 1.5;
+}
+
+/* Badge */
+.slide-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(212, 82, 26, 0.12);
+  border: 1px solid var(--color-orange-border);
+  border-radius: var(--radius-pill);
+  padding: 6px 16px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-orange);
+  margin-bottom: 24px;
+}
+
+/* Comparison Cards */
+.slide-cards {
+  display: flex;
+  gap: 0;
+  align-items: center;
+  margin-top: 28px;
+  width: 100%;
+  max-width: 860px;
+}
+.slide-vs {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-text-dim);
+  letter-spacing: 0.08em;
+  flex-shrink: 0;
+  padding: 0 20px;
+}
+.card { background: var(--color-surface); border-radius: var(--radius-lg); padding: 22px 26px; flex: 1; }
+.card-without { border: 1px solid var(--color-orange-border); }
+.card-with    { border: 1px solid var(--color-green-border); }
+.card-header  { font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 16px; }
+.card-without .card-header { color: var(--color-orange); }
+.card-with    .card-header { color: var(--color-green); }
+.card-list { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+.card-list li { font-size: 14px; display: flex; align-items: flex-start; gap: 8px; line-height: 1.4; }
+.card-list li .mark { flex-shrink: 0; font-size: 13px; }
+.card-without .mark { color: var(--color-orange); }
+.card-with    .mark { color: var(--color-green); }
+.card-footer  { margin-top: 14px; padding-top: 12px; font-size: 13px; font-style: italic; }
+.card-without .card-footer { color: var(--color-orange); border-top: 1px solid var(--color-orange-border); }
+.card-with    .card-footer { color: var(--color-green);  border-top: 1px solid var(--color-green-border); }
+
+/* Callout Bars */
+.slide-callout {
+  display: flex; align-items: center; gap: 12px;
+  background: rgba(212, 82, 26, 0.08);
+  border: 1px solid var(--color-orange-border);
+  border-radius: var(--radius-md);
+  padding: 13px 20px;
+  font-size: 14px;
+  color: var(--color-text-muted);
+  max-width: 820px; width: 100%;
+  margin-top: 22px;
+}
+.slide-callout strong { color: var(--color-orange); font-weight: 600; }
+.slide-bottom-callout {
+  background: rgba(212, 82, 26, 0.10);
+  border: 1px solid var(--color-orange-border);
+  border-radius: var(--radius-md);
+  padding: 13px 22px;
+  font-size: 14px; font-weight: 600;
+  color: var(--color-orange);
+  text-align: center;
+  max-width: 820px; width: 100%;
+  margin-top: 18px;
+}
+
+/* Terminal Block */
+.terminal { background: var(--color-surface-2); border: 1px solid var(--color-border); border-radius: var(--radius-md); overflow: hidden; width: 100%; }
+.terminal-bar { background: #1E1E1E; padding: 10px 14px; display: flex; align-items: center; gap: 6px; border-bottom: 1px solid var(--color-border); }
+.terminal-dot { width: 10px; height: 10px; border-radius: 50%; }
+.terminal-dot.red    { background: #FF5F57; }
+.terminal-dot.yellow { background: #FEBC2E; }
+.terminal-dot.green  { background: #28C840; }
+.terminal-title { font-size: 11px; color: var(--color-text-muted); margin-left: 8px; font-family: var(--font-mono); }
+.terminal-body { padding: 16px 20px; font-family: var(--font-mono); font-size: 12px; line-height: 1.9; }
+.t-path  { color: var(--color-orange); }
+.t-key   { color: var(--color-orange); }
+.t-dim   { color: #555; }
+.t-tick  { color: var(--color-green); }
+.t-you   { color: var(--color-orange); }
+.t-bot   { color: var(--color-orange-light); }
+.t-val   { color: var(--color-text-primary); }
+
+/* Feature List */
+.feature-list { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+.feature-item { display: flex; align-items: center; gap: 12px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 12px 16px; font-size: 14px; }
+.feature-item .fi-icon { width: 26px; height: 26px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; }
+.feature-item.green .fi-icon  { background: rgba(52,196,116,0.12); }
+.feature-item.orange .fi-icon { background: rgba(212,82,26,0.12); }
+.feature-item.orange span     { color: var(--color-orange); font-weight: 600; }
+
+/* Two-column layout */
+.slide-two-col { display: flex; gap: 28px; align-items: flex-start; width: 100%; margin-top: 28px; }
+.slide-col { flex: 1; }
+.slide-col-label { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-text-dim); margin-bottom: 10px; }
+
+/* ============================================================
+   UTILITY TABLES + CHIPS
+   ============================================================ */
+
+table.t { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 16px; }
+table.t th { text-align: left; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-text-dim); padding: 8px 14px; border-bottom: 1px solid var(--color-border); }
+table.t td { padding: 12px 14px; border-bottom: 1px solid #1A1A1A; vertical-align: top; line-height: 1.5; }
+table.t td:first-child { font-family: var(--font-mono); font-size: 11px; color: var(--color-orange); white-space: nowrap; }
+table.t td:last-child  { color: var(--color-text-muted); font-size: 13px; }
+
+.chip { display: inline-block; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-pill); padding: 3px 10px; font-size: 11px; font-family: var(--font-mono); color: var(--color-orange); margin: 2px; }
+.chip.green { color: var(--color-green); }
+.chip.muted { color: var(--color-text-muted); }
+
+.rule-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 24px; }
+.rule-card { background: var(--color-surface); border-radius: var(--radius-md); padding: 22px; }
+.rule-card.pos { border: 1px solid var(--color-green-border); }
+.rule-card.neg { border: 1px solid var(--color-orange-border); }
+.rule-card-title { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 14px; }
+.rule-card.pos .rule-card-title { color: var(--color-green); }
+.rule-card.neg .rule-card-title { color: var(--color-orange); }
+.rule-card ul { list-style: none; display: flex; flex-direction: column; gap: 9px; font-size: 13px; color: var(--color-text-muted); line-height: 1.5; }
+
+.seq-list { display: flex; flex-direction: column; gap: 0; }
+.seq-item { display: flex; align-items: flex-start; gap: 16px; padding: 14px 0; border-bottom: 1px solid #1A1A1A; }
+.seq-num  { width: 28px; height: 28px; border-radius: 50%; background: var(--color-surface); border: 1px solid var(--color-border); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: var(--color-text-dim); flex-shrink: 0; }
+.seq-body { flex: 1; }
+.seq-type  { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-orange); margin-bottom: 2px; }
+.seq-desc  { font-size: 13px; color: var(--color-text-muted); }
+
+.swatch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin-bottom: 28px; }
+.swatch { border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--color-border); }
+.swatch-color { height: 64px; }
+.swatch-meta { padding: 10px 12px; background: var(--color-surface); }
+.swatch-name  { font-size: 11px; font-weight: 600; margin-bottom: 2px; }
+.swatch-value { font-family: var(--font-mono); font-size: 10px; color: var(--color-text-muted); }
+
+.layer-divider {
+  font-size: 18px; font-weight: 800; color: var(--color-text-dim);
+  letter-spacing: -0.01em; margin-bottom: 40px; padding-bottom: 16px;
+  border-bottom: 1px solid #1A1A1A;
+}
+
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="guide-nav">
+  <div style="padding:24px 20px 8px;">
+    <div style="font-size:13px;font-weight:800;letter-spacing:-0.01em;">Dark Minimal</div>
+    <div style="font-size:11px;color:var(--color-text-dim);margin-top:2px;">Slide System v2</div>
+  </div>
+
+  <div class="guide-nav-group">Layer 1 — Design Tokens</div>
+  <a href="#colors">Colors</a>
+  <a href="#typography">Typography</a>
+  <a href="#spacing">Spacing &amp; Radius</a>
+  <a href="#motion">Motion Tokens</a>
+
+  <div class="guide-nav-group">Layer 2 — Components</div>
+  <a href="#c-label">Section Label</a>
+  <a href="#c-headline">Headline</a>
+  <a href="#c-badge">Badge / Pill</a>
+  <a href="#c-cards">Comparison Cards</a>
+  <a href="#c-callout">Callout Bars</a>
+  <a href="#c-terminal">Terminal Block</a>
+  <a href="#c-featurelist">Feature List</a>
+
+  <div class="guide-nav-group">Layer 3 — Execution Rules</div>
+  <a href="#slide-types">Slide Type Taxonomy</a>
+  <a href="#component-map">Type &rarr; Component Map</a>
+  <a href="#language-rules">Language Rules</a>
+  <a href="#emphasis-rules">Emphasis Rules</a>
+  <a href="#sequencing">Deck Sequencing</a>
+
+  <div class="guide-nav-group">Layer 4 — Skill API</div>
+  <a href="#json-schema">JSON Output Schema</a>
+  <a href="#invocation">Invocation Syntax</a>
+  <a href="#examples">Full Slide Examples</a>
+
+  <div class="guide-nav-group">Layer 5 — Usage</div>
+  <a href="#dos-donts">Do / Don't</a>
+</nav>
+
+<!-- MAIN -->
+<main class="guide-main">
+
+  <!-- HEADER -->
+  <div style="margin-bottom:72px;">
+    <div style="font-size:10px;letter-spacing:0.16em;text-transform:uppercase;color:var(--color-orange);margin-bottom:8px;">Design + Execution Reference</div>
+    <h1 style="font-size:40px;font-weight:800;letter-spacing:-0.03em;margin-bottom:14px;">Dark Minimal Slide System</h1>
+    <p style="color:var(--color-text-muted);font-size:15px;max-width:680px;line-height:1.7;">
+      Five layers: design tokens &rarr; components &rarr; execution rules &rarr; deck sequencing &rarr; skill API. Everything needed to build the system visually and teach Claude to generate it deterministically.
+    </p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:20px;">
+      <span class="chip">font: Inter</span>
+      <span class="chip">mono: JetBrains Mono</span>
+      <span class="chip green">5 slide types</span>
+      <span class="chip green">8-step sequence</span>
+      <span class="chip muted">1 idea per slide</span>
+      <span class="chip muted">1 highlight per slide</span>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       LAYER 1 — DESIGN TOKENS
+       ============================================================ -->
+  <div class="layer-divider">Layer 1 &mdash; Design Tokens</div>
+
+  <!-- COLORS -->
+  <section class="guide-section" id="colors">
+    <div class="guide-section-label">Foundation</div>
+    <h2 class="guide-section-heading">Color Tokens</h2>
+
+    <div class="guide-label">Backgrounds</div>
+    <div class="swatch-grid">
+      <div class="swatch"><div class="swatch-color" style="background:#090909;"></div><div class="swatch-meta"><div class="swatch-name">--color-bg</div><div class="swatch-value">#090909 &mdash; slide canvas</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#111111;"></div><div class="swatch-meta"><div class="swatch-name">--color-surface</div><div class="swatch-value">#111111 &mdash; cards</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#181818;"></div><div class="swatch-meta"><div class="swatch-name">--color-surface-2</div><div class="swatch-value">#181818 &mdash; terminal bg</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#222222;"></div><div class="swatch-meta"><div class="swatch-name">--color-border</div><div class="swatch-value">#222222 &mdash; neutral border</div></div></div>
+    </div>
+
+    <div class="guide-label">Text</div>
+    <div class="swatch-grid">
+      <div class="swatch"><div class="swatch-color" style="background:#FFFFFF;"></div><div class="swatch-meta"><div class="swatch-name">--color-text-primary</div><div class="swatch-value">#FFFFFF</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#888888;"></div><div class="swatch-meta"><div class="swatch-name">--color-text-muted</div><div class="swatch-value">#888888 &mdash; subtext</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#555555;"></div><div class="swatch-meta"><div class="swatch-name">--color-text-dim</div><div class="swatch-value">#555555 &mdash; labels</div></div></div>
+    </div>
+
+    <div class="guide-label">Brand &mdash; Orange (Negative / Emphasis)</div>
+    <div class="swatch-grid">
+      <div class="swatch"><div class="swatch-color" style="background:#D4521A;"></div><div class="swatch-meta"><div class="swatch-name">--color-orange</div><div class="swatch-value">#D4521A</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#E8633A;"></div><div class="swatch-meta"><div class="swatch-name">--color-orange-light</div><div class="swatch-value">#E8633A &mdash; hover</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:rgba(212,82,26,0.18);"></div><div class="swatch-meta"><div class="swatch-name">--color-orange-dim</div><div class="swatch-value">rgba(212,82,26,.18)</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:rgba(212,82,26,0.35);border:1px solid rgba(212,82,26,.5);"></div><div class="swatch-meta"><div class="swatch-name">--color-orange-border</div><div class="swatch-value">rgba(212,82,26,.35)</div></div></div>
+    </div>
+
+    <div class="guide-label">Positive &mdash; Green (With / Success)</div>
+    <div class="swatch-grid">
+      <div class="swatch"><div class="swatch-color" style="background:#34C474;"></div><div class="swatch-meta"><div class="swatch-name">--color-green</div><div class="swatch-value">#34C474</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:rgba(52,196,116,0.12);"></div><div class="swatch-meta"><div class="swatch-name">--color-green-dim</div><div class="swatch-value">rgba(52,196,116,.12)</div></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:rgba(52,196,116,0.30);border:1px solid rgba(52,196,116,.5);"></div><div class="swatch-meta"><div class="swatch-name">--color-green-border</div><div class="swatch-value">rgba(52,196,116,.30)</div></div></div>
+    </div>
+  </section>
+
+  <!-- TYPOGRAPHY -->
+  <section class="guide-section" id="typography">
+    <div class="guide-section-label">Foundation</div>
+    <h2 class="guide-section-heading">Typography Scale</h2>
+    <p class="guide-note" style="margin-bottom:28px;">Font: <strong>Inter</strong>. The core technique is weight contrast within a single line: regular (400) provides context, black (800) carries meaning. Accent color is a third, sparing emphasis layer. Headlines are always sentence case &mdash; never Title Case.</p>
+    <table class="t">
+      <thead><tr><th>Role</th><th>Size / Weight</th><th>Letter-spacing</th><th>Example</th></tr></thead>
+      <tbody>
+        <tr><td>--text-hero</td><td>64px / 800</td><td>-0.03em</td><td><span style="font-size:28px;font-weight:800;letter-spacing:-0.03em;">Hook slide</span></td></tr>
+        <tr><td>--text-3xl</td><td>52px / 400+800</td><td>-0.025em</td><td><span style="font-size:20px;font-weight:400;">think of each folder as a </span><span style="font-size:20px;font-weight:800;">different phone.</span></td></tr>
+        <tr><td>--text-2xl</td><td>38px / 400+800</td><td>-0.02em</td><td><span style="font-size:17px;font-weight:800;">here's what goes inside.</span></td></tr>
+        <tr><td>--text-lg</td><td>22px / 400</td><td>normal</td><td><span style="font-size:15px;color:var(--color-text-muted);">Every conversation starts completely fresh.</span></td></tr>
+        <tr><td>--text-label</td><td>11px / 500</td><td>0.14em</td><td><span style="font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:var(--color-orange);">STEP ZERO &mdash; THE PROJECT</span></td></tr>
+        <tr><td>Card header</td><td>10px / 700</td><td>0.14em</td><td><span style="font-size:10px;letter-spacing:0.14em;text-transform:uppercase;color:var(--color-green);">WITH A PROJECT FOLDER</span></td></tr>
+        <tr><td>Terminal</td><td>12px mono</td><td>normal</td><td><span style="font-family:var(--font-mono);font-size:12px;color:var(--color-orange);">CLAUDE.md <span style="color:#555;">&larr; identity file</span></span></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- SPACING -->
+  <section class="guide-section" id="spacing">
+    <div class="guide-section-label">Foundation</div>
+    <h2 class="guide-section-heading">Spacing &amp; Border Radius</h2>
+    <table class="t">
+      <thead><tr><th>Token</th><th>Value</th><th>Primary Use</th></tr></thead>
+      <tbody>
+        <tr><td>--space-2</td><td>8px</td><td>List item gap, icon gap, inline pairs</td></tr>
+        <tr><td>--space-3</td><td>12px</td><td>Badge padding, small component spacing</td></tr>
+        <tr><td>--space-4</td><td>16px</td><td>Card header margin, button padding</td></tr>
+        <tr><td>--space-5</td><td>24px</td><td>Card padding horizontal, badge margin-bottom</td></tr>
+        <tr><td>--space-6</td><td>32px</td><td>Cards margin-top, between-section gaps</td></tr>
+        <tr><td>--space-7</td><td>48px</td><td>Slide padding</td></tr>
+        <tr><td>--radius-sm</td><td>6px</td><td>Icon chips, small elements</td></tr>
+        <tr><td>--radius-md</td><td>12px</td><td>Terminal, callouts, code blocks</td></tr>
+        <tr><td>--radius-lg</td><td>16px</td><td>Comparison cards</td></tr>
+        <tr><td>--radius-pill</td><td>100px</td><td>Badge / pill</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- MOTION -->
+  <section class="guide-section" id="motion">
+    <div class="guide-section-label">Foundation</div>
+    <h2 class="guide-section-heading">Motion Tokens</h2>
+    <p class="guide-note" style="margin-bottom:24px;">Three modes only. No bounce, no zoom. Motion draws attention to structure, never to itself.</p>
+    <table class="t">
+      <thead><tr><th>Token</th><th>Value</th><th>Use</th><th>Applied To</th></tr></thead>
+      <tbody>
+        <tr><td>fade</td><td>opacity 0.4s ease</td><td>Default entry</td><td>All slide elements</td></tr>
+        <tr><td>rise</td><td>opacity 0.5s + translateY(-16px&rarr;0) cubic-bezier(0.22,1,0.36,1)</td><td>Headline entry</td><td>Hero headlines on hook + definition slides</td></tr>
+        <tr><td>stagger</td><td>0.08s delay per item</td><td>Sequential reveal</td><td>Card lists, feature lists, terminal lines</td></tr>
+      </tbody>
+    </table>
+    <pre class="guide-code"><span class="gt">@keyframes rise</span> {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+<span class="gt">.slide-headline</span> { animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+<span class="gt">/* Stagger on list items */</span>
+.card-list li:nth-child(1) { animation-delay: 0.08s; }
+.card-list li:nth-child(2) { animation-delay: 0.16s; }
+.card-list li:nth-child(3) { animation-delay: 0.24s; }
+.card-list li:nth-child(4) { animation-delay: 0.32s; }</pre>
+  </section>
+
+  <!-- ============================================================
+       LAYER 2 — COMPONENTS
+       ============================================================ -->
+  <div class="layer-divider">Layer 2 &mdash; Components</div>
+
+  <!-- SECTION LABEL -->
+  <section class="guide-section" id="c-label">
+    <div class="guide-section-label">Component</div>
+    <h2 class="guide-section-heading">Section Label (Eyebrow)</h2>
+    <p class="guide-note" style="margin-bottom:20px;">Appears top-center of every slide except hook slides. Orients the viewer. Always orange, always uppercase, always wide-tracked.</p>
+    <div class="slide-bg" style="gap:12px;min-height:auto;padding:32px;">
+      <div class="slide-label">STEP ZERO &mdash; THE PROJECT</div>
+      <div class="slide-label">SUPERPOWER 1 OF 4</div>
+      <div class="slide-label">CLAUDE.MD &mdash; WHAT TO WRITE</div>
+    </div>
+    <pre class="guide-code"><span class="gt">.slide-label</span> {
+  font-size: <span class="gv">11px</span>;
+  letter-spacing: <span class="gv">0.14em</span>;
+  text-transform: <span class="gv">uppercase</span>;
+  color: <span class="gv">var(--color-orange)</span>;
+  font-weight: <span class="gv">500</span>;
+  text-align: <span class="gv">center</span>;
+  margin-bottom: <span class="gv">16px</span>;
+}</pre>
+  </section>
+
+  <!-- HEADLINE -->
+  <section class="guide-section" id="c-headline">
+    <div class="guide-section-label">Component</div>
+    <h2 class="guide-section-heading">Hero Headline</h2>
+    <p class="guide-note" style="margin-bottom:20px;">Dominant element of every slide. Three emphasis modes &mdash; use only <strong>one</strong> per headline. Base weight is always 400; emphasis words use 800.</p>
+    <div class="slide-bg" style="gap:32px;min-height:auto;">
+      <h2 class="slide-headline" style="font-size:38px;">here's what goes <strong>inside.</strong></h2>
+      <h2 class="slide-headline" style="font-size:38px;">a Project is just a <span class="hl">folder</span> on your computer.</h2>
+      <h2 class="slide-headline" style="font-size:38px;">teach Claude a job once.<br><strong>it remembers forever.</strong></h2>
+    </div>
+    <pre class="guide-code"><span class="gt">/* Mode 1: bold weight */</span>
+&lt;h2 class="slide-headline"&gt;it's a plain text file. &lt;strong&gt;Claude reads it every time.&lt;/strong&gt;&lt;/h2&gt;
+
+<span class="gt">/* Mode 2: orange accent (tension/key concept) */</span>
+&lt;h2 class="slide-headline"&gt;a Project is just a &lt;span class="hl"&gt;folder&lt;/span&gt; on your computer.&lt;/h2&gt;
+
+<span class="gt">/* Mode 3: green accent (resolution/positive) */</span>
+&lt;h2 class="slide-headline"&gt;think of it as a &lt;span class="hl-g"&gt;different phone.&lt;/span&gt;&lt;/h2&gt;</pre>
+  </section>
+
+  <!-- BADGE -->
+  <section class="guide-section" id="c-badge">
+    <div class="guide-section-label">Component</div>
+    <h2 class="guide-section-heading">Badge / Pill</h2>
+    <p class="guide-note" style="margin-bottom:20px;">Used above headlines on hook and superpower slides. Signals progress or category. Always before the headline, never after.</p>
+    <div class="slide-bg" style="gap:12px;flex-direction:row;flex-wrap:wrap;justify-content:center;min-height:auto;padding:32px;">
+      <div class="slide-badge" style="margin:0;">&#x26A1; SUPERPOWER 1 OF 4</div>
+      <div class="slide-badge" style="margin:0;">&#x26A1; SUPERPOWER 2 OF 4</div>
+      <div class="slide-badge" style="margin:0;">STEP ZERO</div>
+    </div>
+  </section>
+
+  <!-- COMPARISON CARDS -->
+  <section class="guide-section" id="c-cards">
+    <div class="guide-section-label">Component</div>
+    <h2 class="guide-section-heading">Comparison Cards</h2>
+    <p class="guide-note" style="margin-bottom:20px;">Always two cards, always VS between them. Left = negative (orange). Right = positive (green). Max 4 bullets per card. Optional verdict footer.</p>
+    <div class="slide-bg" style="min-height:auto;">
+      <div class="slide-cards">
+        <div class="card card-without">
+          <div class="card-header">WITHOUT A PROJECT FOLDER</div>
+          <ul class="card-list">
+            <li><span class="mark">&#x2717;</span> starts fresh every conversation</li>
+            <li><span class="mark">&#x2717;</span> no memory, no context</li>
+            <li><span class="mark">&#x2717;</span> can't use skills or commands</li>
+            <li><span class="mark">&#x2717;</span> can't access your files</li>
+          </ul>
+          <div class="card-footer">just a chatbot. nothing more.</div>
+        </div>
+        <div class="slide-vs">VS</div>
+        <div class="card card-with">
+          <div class="card-header">WITH A PROJECT FOLDER</div>
+          <ul class="card-list">
+            <li><span class="mark">&#x2713;</span> remembers who you are</li>
+            <li><span class="mark">&#x2713;</span> loads your custom skills</li>
+            <li><span class="mark">&#x2713;</span> reads your files automatically</li>
+            <li><span class="mark">&#x2713;</span> gets smarter every session</li>
+          </ul>
+          <div class="card-footer">this unlocks everything.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CALLOUT BARS -->
+  <section class="guide-section" id="c-callout">
+    <div class="guide-section-label">Component</div>
+    <h2 class="guide-section-heading">Callout Bars</h2>
+    <p class="guide-note" style="margin-bottom:20px;">Two variants: <strong>tip callout</strong> (icon + mixed text) and <strong>emphasis bar</strong> (bold all-orange statement). Use one or the other per slide, never both.</p>
+    <div class="slide-bg" style="gap:14px;min-height:auto;">
+      <div class="slide-callout"><span>&#x1F4A1;</span><span><strong>Don't want to write it yourself?</strong> Use the Context Builder &mdash; Claude interviews you and builds the file.</span></div>
+      <div class="slide-bottom-callout">different folder = different skills, different memory, different Claude.</div>
+    </div>
+  </section>
+
+  <!-- TERMINAL BLOCK -->
+  <section class="guide-section" id="c-terminal">
+    <div class="guide-section-label">Component</div>
+    <h2 class="guide-section-heading">Terminal Block</h2>
+    <p class="guide-note" style="margin-bottom:20px;">Two variants: <strong>filetree</strong> (for system slides) and <strong>conversation</strong> (for how-to slides). Max 8 lines. Keys/paths in orange, success ticks in green, descriptions in dim.</p>
+    <div class="slide-bg" style="flex-direction:row;gap:24px;align-items:flex-start;flex-wrap:wrap;min-height:auto;">
+      <div class="terminal" style="max-width:360px;">
+        <div class="terminal-bar">
+          <div class="terminal-dot red"></div><div class="terminal-dot yellow"></div><div class="terminal-dot green"></div>
+          <span class="terminal-title">~/my-business/</span>
+        </div>
+        <div class="terminal-body">
+          <div><span class="t-key">CLAUDE.md</span>      <span class="t-dim">&larr; identity file</span></div>
+          <div><span class="t-key">.claude/skills/</span> <span class="t-dim">&larr; custom commands</span></div>
+          <div><span class="t-val">docs/</span>           <span class="t-dim">&larr; your files, notes</span></div>
+          <div><span class="t-val">outputs/</span>        <span class="t-dim">&larr; what Claude creates</span></div>
+        </div>
+      </div>
+      <div class="terminal" style="max-width:360px;">
+        <div class="terminal-bar">
+          <div class="terminal-dot red"></div><div class="terminal-dot yellow"></div><div class="terminal-dot green"></div>
+          <span class="terminal-title">Claude Cowork</span>
+        </div>
+        <div class="terminal-body">
+          <div><span class="t-you">You</span> <span class="t-dim">&rarr; /context-builder</span></div>
+          <div><span class="t-bot">Claude</span> <span class="t-dim">&rarr; What do you do for work?</span></div>
+          <div><span class="t-you">You</span> <span class="t-dim">&rarr; YouTube creator, AI tools...</span></div>
+          <div style="margin-top:6px;"><span class="t-tick">&#x2713;</span> <span style="color:var(--color-text-muted);">Your CLAUDE.md is ready.</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURE LIST -->
+  <section class="guide-section" id="c-featurelist">
+    <div class="guide-section-label">Component</div>
+    <h2 class="guide-section-heading">Feature List</h2>
+    <p class="guide-note" style="margin-bottom:20px;">Right column of breakdown slides. Card-row format with icon chip. Max 4 items. Last item can use orange text for CTA.</p>
+    <div class="slide-bg" style="min-height:auto;padding:32px;">
+      <div class="feature-list" style="max-width:360px;">
+        <div class="feature-item green"><div class="fi-icon">&#x1F4C1;</div><span>folders created and organized</span></div>
+        <div class="feature-item green"><div class="fi-icon">&#x1F4C4;</div><span>CLAUDE.md generated from your answers</span></div>
+        <div class="feature-item orange"><div class="fi-icon">&#x26A1;</div><span>3 skills pre-installed and ready to use</span></div>
+        <div class="feature-item orange"><div class="fi-icon">&#x1F4A1;</div><span>free download &mdash; link in the description</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       LAYER 3 — EXECUTION RULES
+       ============================================================ -->
+  <div class="layer-divider">Layer 3 &mdash; Execution Rules</div>
+
+  <!-- SLIDE TYPES -->
+  <section class="guide-section" id="slide-types">
+    <div class="guide-section-label">Execution</div>
+    <h2 class="guide-section-heading">Slide Type Taxonomy</h2>
+    <p class="guide-note" style="margin-bottom:24px;">Only five types exist. Pick one before generating any slide. The type determines which components are allowed.</p>
+    <table class="t">
+      <thead><tr><th>Type</th><th>Purpose</th><th>Eyebrow?</th><th>Badge?</th></tr></thead>
+      <tbody>
+        <tr><td>hook</td><td>Grab attention. Introduce a tension or surprising truth.</td><td>No</td><td>Optional</td></tr>
+        <tr><td>definition</td><td>Simplify one concept by naming it clearly.</td><td>Yes</td><td>No</td></tr>
+        <tr><td>comparison</td><td>Clarity via before/after or with/without contrast.</td><td>Yes</td><td>No</td></tr>
+        <tr><td>system</td><td>Show structure, file trees, or architecture.</td><td>Yes</td><td>No</td></tr>
+        <tr><td>breakdown</td><td>Step-by-step process or how-to implementation.</td><td>Yes</td><td>No</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- COMPONENT MAP -->
+  <section class="guide-section" id="component-map">
+    <div class="guide-section-label">Execution</div>
+    <h2 class="guide-section-heading">Type &rarr; Component Map</h2>
+    <p class="guide-note" style="margin-bottom:24px;">Each type maps to an exact component stack. If a component is not listed for a type, it cannot appear on that slide.</p>
+    <table class="t">
+      <thead><tr><th>Slide Type</th><th>Allowed Components (in order)</th><th>Layout</th></tr></thead>
+      <tbody>
+        <tr><td>hook</td><td>Badge (opt) &rarr; Headline (hero) &rarr; Subtext (opt)</td><td>Centered, nothing else</td></tr>
+        <tr><td>definition</td><td>Section Label &rarr; Headline (accent word) &rarr; Subtext (opt)</td><td>Centered</td></tr>
+        <tr><td>comparison</td><td>Section Label &rarr; Headline &rarr; Cards &rarr; Callout (opt)</td><td>Centered; cards below headline</td></tr>
+        <tr><td>system</td><td>Section Label &rarr; Headline &rarr; Terminal (filetree)</td><td>Centered; terminal centered below</td></tr>
+        <tr><td>breakdown</td><td>Section Label &rarr; Headline &rarr; [Terminal left + Feature List right]</td><td>Two-column below headline</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- LANGUAGE RULES -->
+  <section class="guide-section" id="language-rules">
+    <div class="guide-section-label">Execution</div>
+    <h2 class="guide-section-heading">Language Rules</h2>
+    <p class="guide-note" style="margin-bottom:24px;">These are hard constraints. Applied during content generation before layout.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+      <div>
+        <table class="t">
+          <thead><tr><th>Rule</th><th>Detail</th></tr></thead>
+          <tbody>
+            <tr><td>12-word limit</td><td>No sentence on any slide exceeds 12 words</td></tr>
+            <tr><td>Sentence case</td><td>Headlines are lowercase. Never Title Case.</td></tr>
+            <tr><td>Remove 70%</td><td>First draft &rarr; remove 70% of words</td></tr>
+            <tr><td>Statement &gt; explanation</td><td>"Claude remembers who you are" not "enables contextual persistence"</td></tr>
+            <tr><td>Metaphor preferred</td><td>Find a metaphor before using jargon</td></tr>
+            <tr><td>No paragraphs</td><td>Zero prose blocks. Line breaks only.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="padding:20px;background:var(--color-surface);border-radius:var(--radius-md);border:1px solid var(--color-border);">
+        <div class="guide-label">Internal reasoning process</div>
+        <div style="font-size:13px;color:var(--color-text-muted);line-height:2.2;margin-top:8px;">
+          1. What is the <strong style="color:var(--color-text-primary);">one idea</strong> this slide expresses?<br>
+          2. Which <strong style="color:var(--color-text-primary);">type</strong> fits it?<br>
+          3. What is the <strong style="color:var(--color-text-primary);">single highlight</strong> word?<br>
+          4. Write first draft. Remove 70%.<br>
+          5. Check: every sentence &le;12 words?<br>
+          6. Check: only <strong style="color:var(--color-text-primary);">one</strong> highlighted element?<br>
+          7. Assign motion type.
+        </div>
+        <div style="margin-top:20px;padding:14px;background:var(--color-surface-2);border-radius:var(--radius-sm);border:1px solid var(--color-border);">
+          <div class="guide-label">Compression example</div>
+          <div style="font-size:12px;color:var(--color-text-muted);line-height:1.9;margin-top:8px;font-family:var(--font-mono);">
+            <span style="color:var(--color-orange);">&#x2717;</span> "This system enables contextual persistence across sessions"<br>
+            <span style="color:var(--color-green);">&#x2713;</span> "Claude remembers who you are"
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EMPHASIS RULES -->
+  <section class="guide-section" id="emphasis-rules">
+    <div class="guide-section-label">Execution</div>
+    <h2 class="guide-section-heading">Emphasis Rules</h2>
+    <div style="padding:20px 24px;background:rgba(212,82,26,0.07);border:1px solid var(--color-orange-border);border-radius:var(--radius-md);margin-bottom:24px;">
+      <div style="font-size:15px;font-weight:700;color:var(--color-orange);margin-bottom:6px;">The single most important rule in this system:</div>
+      <div style="font-size:14px;line-height:1.7;color:var(--color-text-muted);">Only <strong style="color:var(--color-text-primary);">one highlighted phrase per slide.</strong> The highlight is the slide's thesis. If everything is emphasized, nothing is.</div>
+    </div>
+    <table class="t">
+      <thead><tr><th>Rule</th><th>Allowed</th><th>Not Allowed</th></tr></thead>
+      <tbody>
+        <tr><td>Highlight count</td><td>1 per slide</td><td>2 or more</td></tr>
+        <tr><td>Method</td><td>weight 800, OR orange, OR green</td><td>All three at once</td></tr>
+        <tr><td>What to highlight</td><td>Most meaningful noun, verb, or phrase</td><td>Decorative words, weak verbs, filler</td></tr>
+        <tr><td>Orange vs green</td><td>Orange = tension/key. Green = resolution/positive.</td><td>Both in one headline</td></tr>
+        <tr><td>Bold-only</td><td>Fine when no color emphasis needed</td><td>Making entire headline bold</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- SEQUENCING -->
+  <section class="guide-section" id="sequencing">
+    <div class="guide-section-label">Execution</div>
+    <h2 class="guide-section-heading">Deck Sequencing Logic</h2>
+    <p class="guide-note" style="margin-bottom:24px;">Every deck follows this 8-beat arc. Shorter decks collapse beats, never reorder them. The arc mirrors a story: tension &rarr; context &rarr; resolution &rarr; proof.</p>
+    <div class="seq-list">
+      <div class="seq-item">
+        <div class="seq-num">1</div>
+        <div class="seq-body">
+          <div class="seq-type">Hook</div>
+          <div class="seq-desc">Open with a surprising truth or uncomfortable tension. "Claude is guessing who you are." &mdash; type: hook</div>
+        </div>
+      </div>
+      <div class="seq-item">
+        <div class="seq-num">2</div>
+        <div class="seq-body">
+          <div class="seq-type">Problem</div>
+          <div class="seq-desc">Name the specific pain. What breaks without the solution? Make it concrete. &mdash; type: hook (no badge)</div>
+        </div>
+      </div>
+      <div class="seq-item">
+        <div class="seq-num">3</div>
+        <div class="seq-body">
+          <div class="seq-type">Reframe</div>
+          <div class="seq-desc">Restate the problem as a metaphor that makes the solution obvious. "Think of each folder as a different phone." &mdash; type: definition</div>
+        </div>
+      </div>
+      <div class="seq-item">
+        <div class="seq-num">4</div>
+        <div class="seq-body">
+          <div class="seq-type">Definition</div>
+          <div class="seq-desc">Name the solution clearly and simply. "A project is just a folder." &mdash; type: definition</div>
+        </div>
+      </div>
+      <div class="seq-item">
+        <div class="seq-num">5</div>
+        <div class="seq-body">
+          <div class="seq-type">System</div>
+          <div class="seq-desc">Show the structure. File tree or anatomy. Answers "what's inside?" &mdash; type: system</div>
+        </div>
+      </div>
+      <div class="seq-item">
+        <div class="seq-num">6</div>
+        <div class="seq-body">
+          <div class="seq-type">Comparison</div>
+          <div class="seq-desc">Without vs with. Make the before/after contrast visceral. &mdash; type: comparison</div>
+        </div>
+      </div>
+      <div class="seq-item">
+        <div class="seq-num">7</div>
+        <div class="seq-body">
+          <div class="seq-type">Breakdown</div>
+          <div class="seq-desc">How to implement. Step-by-step or feature list. "6 things. Takes 10 minutes." &mdash; type: breakdown</div>
+        </div>
+      </div>
+      <div class="seq-item" style="border-bottom:none;">
+        <div class="seq-num">8</div>
+        <div class="seq-body">
+          <div class="seq-type">Reinforcement</div>
+          <div class="seq-desc">Lock in the key truth. Echo the hook's language. End on resolution. &mdash; type: hook (no badge)</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       LAYER 4 — SKILL API
+       ============================================================ -->
+  <div class="layer-divider">Layer 4 &mdash; Skill API</div>
+
+  <!-- JSON SCHEMA -->
+  <section class="guide-section" id="json-schema">
+    <div class="guide-section-label">Skill API</div>
+    <h2 class="guide-section-heading">JSON Output Schema</h2>
+    <p class="guide-note" style="margin-bottom:20px;">Claude always outputs this structure first. The renderer reads it to produce HTML. Fields marked optional can be omitted.</p>
+    <pre class="guide-code">{
+  <span class="gt">"slides"</span>: [
+    {
+      <span class="gt">"id"</span>:       <span class="gs">"slide-1-hook"</span>,
+      <span class="gt">"type"</span>:     <span class="gs">"hook | definition | comparison | system | breakdown"</span>,
+
+      <span class="gt">"eyebrow"</span>:  <span class="gs">"SECTION &mdash; LABEL"</span>,           <span class="gc">// omit on hook slides</span>
+
+      <span class="gt">"headline"</span>: {
+        <span class="gt">"line1"</span>:     <span class="gs">"string"</span>,
+        <span class="gt">"line2"</span>:     <span class="gs">"string"</span>,               <span class="gc">// optional</span>
+        <span class="gt">"highlight"</span>: <span class="gs">"exact word or phrase"</span>,   <span class="gc">// ONE only</span>
+        <span class="gt">"hl_color"</span>:  <span class="gs">"bold | orange | green"</span>   <span class="gc">// default: bold</span>
+      },
+
+      <span class="gt">"subtext"</span>:  <span class="gs">"string"</span>,                  <span class="gc">// optional, max 20 words</span>
+      <span class="gt">"badge"</span>:    <span class="gs">"&amp;#x26A1; SUPERPOWER 1 OF 4"</span>, <span class="gc">// optional, hook slides only</span>
+
+      <span class="gt">"components"</span>: [
+        {
+          <span class="gt">"type"</span>: <span class="gs">"cards"</span>,
+          <span class="gt">"data"</span>: {
+            <span class="gt">"left"</span>:  { <span class="gt">"title"</span>: <span class="gs">"str"</span>, <span class="gt">"items"</span>: [<span class="gs">"str"</span>], <span class="gt">"footer"</span>: <span class="gs">"str"</span> },
+            <span class="gt">"right"</span>: { <span class="gt">"title"</span>: <span class="gs">"str"</span>, <span class="gt">"items"</span>: [<span class="gs">"str"</span>], <span class="gt">"footer"</span>: <span class="gs">"str"</span> }
+          }
+        },
+        {
+          <span class="gt">"type"</span>: <span class="gs">"terminal"</span>,
+          <span class="gt">"data"</span>: {
+            <span class="gt">"variant"</span>: <span class="gs">"filetree | conversation"</span>,
+            <span class="gt">"title"</span>:   <span class="gs">"string"</span>,
+            <span class="gt">"lines"</span>:   [{ <span class="gt">"key"</span>: <span class="gs">"str"</span>, <span class="gt">"val"</span>: <span class="gs">"str"</span>, <span class="gt">"tick"</span>: <span class="gv">false</span> }]
+          }
+        },
+        {
+          <span class="gt">"type"</span>: <span class="gs">"feature_list"</span>,
+          <span class="gt">"data"</span>: {
+            <span class="gt">"label"</span>: <span class="gs">"column header"</span>,
+            <span class="gt">"items"</span>: [{ <span class="gt">"icon"</span>: <span class="gs">"emoji"</span>, <span class="gt">"text"</span>: <span class="gs">"str"</span>, <span class="gt">"accent"</span>: <span class="gv">false</span> }]
+          }
+        },
+        {
+          <span class="gt">"type"</span>: <span class="gs">"callout"</span>,
+          <span class="gt">"data"</span>: {
+            <span class="gt">"variant"</span>: <span class="gs">"tip | emphasis"</span>,
+            <span class="gt">"text"</span>:    <span class="gs">"string"</span>,
+            <span class="gt">"bold"</span>:    <span class="gs">"phrase to bold"</span>   <span class="gc">// tip variant only</span>
+          }
+        }
+      ],
+
+      <span class="gt">"motion"</span>: <span class="gs">"fade | rise | stagger"</span>
+    }
+  ]
+}</pre>
+  </section>
+
+  <!-- INVOCATION -->
+  <section class="guide-section" id="invocation">
+    <div class="guide-section-label">Skill API</div>
+    <h2 class="guide-section-heading">Invocation Syntax</h2>
+    <pre class="guide-code"><span class="gt">/slides.dark-minimal</span>
+
+Topic:    <span class="gs">Why project folders change how Claude works</span>
+Audience: <span class="gs">non-technical creators</span>
+Tone:     <span class="gs">simple, confident</span>        <span class="gc">// default if omitted</span>
+Slides:   <span class="gs">6</span>                        <span class="gc">// 4&ndash;12 recommended; default 8</span>
+Output:   <span class="gs">html</span>                     <span class="gc">// html | json | both &mdash; default html</span></pre>
+
+    <div style="margin-top:20px;padding:20px;background:var(--color-surface);border-radius:var(--radius-md);border:1px solid var(--color-border);">
+      <div class="guide-label">What Claude does after receiving the invocation</div>
+      <div style="font-size:13px;color:var(--color-text-muted);line-height:2.2;margin-top:8px;">
+        1. Map topic &rarr; 8-beat arc, expand/collapse to match slide count<br>
+        2. Assign a type to each beat<br>
+        3. Per slide: compress idea &rarr; write headline &rarr; pick highlight &rarr; select components<br>
+        4. Validate: 1 highlight per slide, &le;12-word sentences, types used correctly<br>
+        5. Output JSON schema, then render to HTML using this CSS system
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       FULL SLIDE EXAMPLES
+       ============================================================ -->
+  <section class="guide-section" id="examples">
+    <div class="guide-section-label">Examples</div>
+    <h2 class="guide-section-heading">Full Slide Compositions</h2>
+
+    <div class="guide-label">Type: hook</div>
+    <div class="slide-bg" style="gap:0;padding:64px;margin-bottom:32px;">
+      <div class="slide-badge">&#x26A1; SUPERPOWER 1 OF 4</div>
+      <h2 class="slide-headline">Claude is <span class="hl">guessing who you are.</span><br>Let's fix that.</h2>
+      <p class="slide-subtext">Every conversation starts fresh. No memory. No context. One file changes all of that.</p>
+    </div>
+
+    <div class="guide-label">Type: definition</div>
+    <div class="slide-bg" style="gap:0;padding:64px;margin-bottom:32px;">
+      <div class="slide-label">STEP ZERO &mdash; THE PROJECT</div>
+      <h2 class="slide-headline">a Project is just a <span class="hl">folder</span> on your computer.</h2>
+    </div>
+
+    <div class="guide-label">Type: comparison</div>
+    <div class="slide-bg" style="gap:0;padding:48px;margin-bottom:32px;">
+      <div class="slide-label">STEP ZERO &mdash; THE PROJECT</div>
+      <h2 class="slide-headline" style="font-size:40px;">a Project is just a <span class="hl">folder</span> on your computer.</h2>
+      <div class="slide-cards">
+        <div class="card card-without">
+          <div class="card-header">WITHOUT A PROJECT FOLDER</div>
+          <ul class="card-list">
+            <li><span class="mark">&#x2717;</span> starts fresh every conversation</li>
+            <li><span class="mark">&#x2717;</span> no memory, no context</li>
+            <li><span class="mark">&#x2717;</span> can't use skills or commands</li>
+            <li><span class="mark">&#x2717;</span> can't access your files</li>
+          </ul>
+          <div class="card-footer">just a chatbot. nothing more.</div>
+        </div>
+        <div class="slide-vs">VS</div>
+        <div class="card card-with">
+          <div class="card-header">WITH A PROJECT FOLDER</div>
+          <ul class="card-list">
+            <li><span class="mark">&#x2713;</span> remembers who you are</li>
+            <li><span class="mark">&#x2713;</span> loads your custom skills</li>
+            <li><span class="mark">&#x2713;</span> reads your files automatically</li>
+            <li><span class="mark">&#x2713;</span> gets smarter every session</li>
+          </ul>
+          <div class="card-footer">this unlocks everything.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="guide-label">Type: system</div>
+    <div class="slide-bg" style="gap:0;padding:56px;margin-bottom:32px;">
+      <div class="slide-label">STEP ZERO &mdash; INSIDE THE FOLDER</div>
+      <h2 class="slide-headline" style="font-size:44px;">here's what goes <strong>inside.</strong></h2>
+      <div style="margin-top:28px;max-width:460px;width:100%;">
+        <div class="terminal">
+          <div class="terminal-bar">
+            <div class="terminal-dot red"></div><div class="terminal-dot yellow"></div><div class="terminal-dot green"></div>
+            <span class="terminal-title">~/my-business/</span>
+          </div>
+          <div class="terminal-body">
+            <div><span class="t-key">CLAUDE.md</span>      <span class="t-dim">&larr; identity file (superpower 1)</span></div>
+            <div><span class="t-key">.claude/skills/</span> <span class="t-dim">&larr; custom commands (superpower 2)</span></div>
+            <div><span class="t-val">docs/</span>           <span class="t-dim">&larr; your files, data, notes</span></div>
+            <div><span class="t-val">outputs/</span>        <span class="t-dim">&larr; what Claude creates for you</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="guide-label">Type: breakdown</div>
+    <div class="slide-bg" style="gap:0;padding:48px;">
+      <div class="slide-label">STEP ZERO &mdash; THE SHORTCUT</div>
+      <h2 class="slide-headline" style="font-size:38px;">don't want to set it up manually?<br><strong>there's a skill for that.</strong></h2>
+      <div class="slide-two-col">
+        <div class="slide-col">
+          <div class="slide-col-label">THE PROJECT STARTER SKILL</div>
+          <div class="terminal">
+            <div class="terminal-bar">
+              <div class="terminal-dot red"></div><div class="terminal-dot yellow"></div><div class="terminal-dot green"></div>
+              <span class="terminal-title">Claude Cowork</span>
+            </div>
+            <div class="terminal-body">
+              <div><span class="t-you">You</span> <span class="t-dim">&rarr; /project-starter</span></div>
+              <div><span class="t-bot">Claude</span> <span class="t-dim">&rarr; What is this project for?</span></div>
+              <div><span class="t-you">You</span> <span class="t-dim">&rarr; Content creation</span></div>
+              <div style="margin-top:6px;"><span class="t-tick">&#x2713;</span> <span style="color:var(--color-text-muted);">Created docs/, outputs/, data/</span></div>
+              <div><span class="t-tick">&#x2713;</span> <span style="color:var(--color-text-muted);">Generated your CLAUDE.md</span></div>
+              <div><span class="t-tick">&#x2713;</span> <span style="color:var(--color-text-muted);">Installed 3 starter skills</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-col">
+          <div class="slide-col-label">30 SECONDS. FULL WORKSPACE.</div>
+          <div class="feature-list">
+            <div class="feature-item green"><div class="fi-icon">&#x1F4C1;</div><span>folders created and organized</span></div>
+            <div class="feature-item green"><div class="fi-icon">&#x1F4C4;</div><span>CLAUDE.md generated from your answers</span></div>
+            <div class="feature-item orange"><div class="fi-icon">&#x26A1;</div><span>3 skills pre-installed and ready to use</span></div>
+            <div class="feature-item orange"><div class="fi-icon">&#x1F4A1;</div><span>free download &mdash; link in the description</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       LAYER 5 — USAGE
+       ============================================================ -->
+  <section class="guide-section" id="dos-donts">
+    <div class="guide-section-label">Guidelines</div>
+    <h2 class="guide-section-heading">Do / Don't</h2>
+    <div class="rule-grid">
+      <div class="rule-card pos">
+        <div class="rule-card-title">&#x2713; Do</div>
+        <ul>
+          <li>&#x2713; One idea per slide &mdash; always</li>
+          <li>&#x2713; Use weight contrast before reaching for color</li>
+          <li>&#x2713; Keep sentences under 12 words</li>
+          <li>&#x2713; Include section label on all non-hook slides</li>
+          <li>&#x2713; Use sentence case for headlines</li>
+          <li>&#x2713; Use metaphor to explain concepts</li>
+          <li>&#x2713; Put the bold/accent word at the end of the line</li>
+          <li>&#x2713; Let whitespace do the heavy lifting</li>
+          <li>&#x2713; Rise motion on headlines, stagger on lists</li>
+          <li>&#x2713; Follow the 8-beat narrative arc</li>
+        </ul>
+      </div>
+      <div class="rule-card neg">
+        <div class="rule-card-title">&#x2717; Don't</div>
+        <ul>
+          <li>&#x2717; Two highlights in one headline &mdash; ever</li>
+          <li>&#x2717; Orange and green in the same headline</li>
+          <li>&#x2717; More than 4 bullet points per card</li>
+          <li>&#x2717; More than 3 components on one slide</li>
+          <li>&#x2717; Light backgrounds &mdash; always stay dark</li>
+          <li>&#x2717; All-bold headlines (destroys contrast)</li>
+          <li>&#x2717; Title Case in headlines</li>
+          <li>&#x2717; Decorative elements &mdash; the type IS the design</li>
+          <li>&#x2717; Bounce, zoom, or complex transitions</li>
+          <li>&#x2717; Terminal block for non-structural content</li>
+        </ul>
+      </div>
+    </div>
+
+    <div style="margin-top:24px;padding:22px;background:var(--color-surface);border-radius:var(--radius-md);border:1px solid var(--color-border);">
+      <div class="guide-label">The Core Formula</div>
+      <div style="font-size:15px;color:var(--color-text-muted);line-height:2.4;margin-top:8px;">
+        <span style="color:var(--color-orange);">Section Label</span>
+        &nbsp;&rarr;&nbsp;
+        <span style="color:var(--color-text-primary);font-weight:600;">Hero Headline</span>
+        <span style="color:var(--color-text-dim);font-size:13px;">&nbsp;(one highlight)</span>
+        &nbsp;&rarr;&nbsp;
+        <span style="color:var(--color-text-muted);">subtext (opt)</span>
+        &nbsp;&rarr;&nbsp;
+        <span style="color:var(--color-text-primary);">Content Block</span>
+        <span style="color:var(--color-text-dim);font-size:13px;">&nbsp;(type-specific)</span>
+        &nbsp;&rarr;&nbsp;
+        <span style="color:var(--color-orange);">callout (opt)</span>
+      </div>
+    </div>
+  </section>
+
+</main>
+</body>
+</html>
